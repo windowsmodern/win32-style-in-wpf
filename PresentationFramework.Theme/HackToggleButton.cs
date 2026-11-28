@@ -30,6 +30,7 @@ namespace System.Windows.Controls
 			// 设置的 Style（*Source 属性就因此无法由 Style 提供）。
 			// 基础按钮的主题样式由 DefaultStyleKey 覆盖挡住，不需要局部 Style。
 			_chrome = new HackButtonChrome (this, HackThickness);
+			_chrome.SetIsSourceShrink (IsSourceShrink);
 			AddVisualChild (_chrome.Art);
 			AddVisualChild (_chrome.Content);
 			AddLogicalChild (_chrome.Art);
@@ -220,6 +221,18 @@ namespace System.Windows.Controls
 		private UIElement ResolveOwnerStateSource ()
 		{
 			return TrackOwnerState ? (TemplatedParent as UIElement ?? Parent as UIElement) : null;
+		}
+
+		public static readonly DependencyProperty IsSourceShrinkProperty = DependencyProperty.Register (nameof (IsSourceShrink), typeof (bool), typeof (HackToggleButton), new PropertyMetadata (true, OnIsSourceShrinkChanged));
+		/// <summary>
+		/// 源图像素小于九宫格切片之和时，是否退化为整图拉伸（默认 true，按钮不会因为图太小而什么都不画）。
+		/// 转发给内部 HackImage 的同名属性；false 时整图清空。
+		/// </summary>
+		public bool IsSourceShrink { get { return (bool)GetValue (IsSourceShrinkProperty); } set { SetValue (IsSourceShrinkProperty, value); } }
+		private static void OnIsSourceShrinkChanged (DependencyObject d, DependencyPropertyChangedEventArgs e)
+		{
+			var c = (HackToggleButton)d;
+			if (c._chrome != null) c._chrome.SetIsSourceShrink ((bool)e.NewValue);
 		}
 		public static readonly DependencyProperty TransitionDurationProperty = DependencyProperty.Register (nameof (TransitionDuration), typeof (Duration), typeof (HackToggleButton), new PropertyMetadata (new Duration (TimeSpan.Zero)));
 		/// <summary>交叉淡入使用的缓动函数；为 null 时线性。</summary>

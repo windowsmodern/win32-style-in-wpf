@@ -323,10 +323,14 @@ them suitable for custom toolbars, notification buttons, splitter buttons and ot
 | `FocusSource` | `ImageSource` | `null` | Keyboard-focus image. |
 | `DisabledSource` | `ImageSource` | `null` | Disabled image. |
 | `HackThickness` | `Thickness` | `0` | Nine-patch slices in image pixels. |
+| `IsSourceShrink` | `bool` | `true` | When the source is smaller than the slice sums, stretch the whole image instead of drawing nothing (forwarded to the internal `HackImage`). |
 | `TransitionDuration` | `Duration` | `0` | State cross-fade duration. Zero switches immediately. |
 | `TransitionEasing` | `IEasingFunction` | `null` | Easing for state changes. |
 | `TrackContentState` | `bool` | `false` | Mirror the hover/press/focus state of a `ButtonBase` used as `Content`; the child keeps input and `Click`. |
 | `TrackOwnerState` | `bool` | `false` | Render hover/press/focus/disabled from the templated parent (or the parent) and force `IsHitTestVisible=false`, so the surrounding control keeps every mouse event. |
+
+The internal art is always arranged to the button bounds: a bitmap larger than the button is squeezed
+into it instead of keeping its natural size.
 
 ### Tracking the content's state
 

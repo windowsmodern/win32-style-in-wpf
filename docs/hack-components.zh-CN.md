@@ -288,10 +288,13 @@ transition.Start();
 | `FocusSource` | `ImageSource` | `null` | 键盘焦点图。 |
 | `DisabledSource` | `ImageSource` | `null` | 禁用图。 |
 | `HackThickness` | `Thickness` | `0` | 九宫格切片，单位图像像素。 |
+| `IsSourceShrink` | `bool` | `true` | 源图小于切片之和时退化为整图拉伸而不是什么都不画（转发给内部 `HackImage`）。 |
 | `TransitionDuration` | `Duration` | `0` | 状态交叉淡入时长；0 表示立即切换。 |
 | `TransitionEasing` | `IEasingFunction` | `null` | 状态切换缓动。 |
 | `TrackContentState` | `bool` | `false` | 跟踪作为 `Content` 的子按钮的悬停/按下/焦点状态；输入和 `Click` 仍由子按钮处理。 |
 | `TrackOwnerState` | `bool` | `false` | 按 TemplatedParent（没有则按 Parent）的悬停/按下/焦点/禁用状态选图，并把 `IsHitTestVisible` 强制为 false，鼠标事件全部留给外层控件。 |
+
+内部的图始终按按钮边界排列：比按钮大的位图会被压进按钮，而不是保持自然尺寸溢出去。
 
 ### 跟踪子元素状态
 

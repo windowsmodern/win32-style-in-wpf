@@ -19,7 +19,8 @@ namespace ThemeDemo
             bool styleProbe = StyleProbe.IsRequested(e.Args);
             bool nullTransitionProbe = NullTransitionProbe.IsRequested(e.Args);
             bool visualStateProbe = VisualStateProbe.IsRequested(e.Args);
-            ShutdownMode = (selfTest || hoverProbe || layoutProbe || hackButtonProbe || borderProbe || stretchedProbe || styleProbe || nullTransitionProbe || visualStateProbe) ? ShutdownMode.OnExplicitShutdown : ShutdownMode.OnLastWindowClose;
+            bool buttonSizeProbe = ButtonSizeProbe.IsRequested(e.Args);
+            ShutdownMode = (selfTest || hoverProbe || layoutProbe || hackButtonProbe || borderProbe || stretchedProbe || styleProbe || nullTransitionProbe || visualStateProbe || buttonSizeProbe) ? ShutdownMode.OnExplicitShutdown : ShutdownMode.OnLastWindowClose;
 
             bool transition = HasSwitch(e.Args, "--transition");
 
@@ -84,6 +85,12 @@ namespace ThemeDemo
             if (visualStateProbe)
             {
                 Environment.Exit(VisualStateProbe.Run(transition));
+                return;
+            }
+
+            if (buttonSizeProbe)
+            {
+                Environment.Exit(ButtonSizeProbe.Run(transition));
                 return;
             }
 

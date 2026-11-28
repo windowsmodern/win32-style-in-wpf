@@ -27,7 +27,9 @@ namespace System.Windows.Controls
 			_art = new HackImage
 			{
 				SnapsToDevicePixels = true,
-				UseLayoutRounding = true,
+				// HackImage 自己把切片吸附到物理像素；这里再开布局取整会让 Arrange 的尺寸
+				// 向上取整到设备像素，在 125% 这类缩放下比按钮大 0.x DIP，因此关掉。
+				UseLayoutRounding = false,
 				HackThickness = hackThickness
 			};
 			RenderOptions.SetBitmapScalingMode (_art, BitmapScalingMode.Fant);
@@ -116,6 +118,13 @@ namespace System.Windows.Controls
 			_owner.InvalidateMeasure ();
 		}
 
+		internal void SetIsSourceShrink (bool value)
+		{
+			if (_art.IsSourceShrink == value) return;
+			_art.IsSourceShrink = value;
+			_owner.InvalidateMeasure ();
+		}
+
 		internal void SetHackThickness (Thickness value)
 		{
 			if (_art.HackThickness == value) return;
@@ -131,6 +140,11 @@ namespace System.Windows.Controls
 		{
 			_art.Measure (new Size (double.PositiveInfinity, double.PositiveInfinity));
 			Size artNatural = _art.DesiredSize;
+
+			// WPF 的 ArrangeCore 不会把元素排得比它的 DesiredSize 更小；而 HackImage 在无限约束下
+			// 会返回位图的自然尺寸。若保留这个 DesiredSize，按钮比图小时 art 仍按自然尺寸排列，
+			// 于是"图超出按钮"。这里把它折叠回 0，真正的尺寸由 Arrange 决定（与 HackBorder 一致）。
+			_art.Measure (new Size (0.0, 0.0));
 
 			double horizontal = padding.Left + padding.Right;
 			double vertical = padding.Top + padding.Bottom;

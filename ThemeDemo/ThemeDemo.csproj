@@ -78,6 +78,7 @@
     <Compile Include="StyleProbe.cs" />
     <Compile Include="NullTransitionProbe.cs" />
     <Compile Include="VisualStateProbe.cs" />
+    <Compile Include="ButtonSizeProbe.cs" />
     <None Include="app.manifest" />
   </ItemGroup>
   <ItemGroup>
