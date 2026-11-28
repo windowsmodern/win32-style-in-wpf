@@ -327,6 +327,7 @@ them suitable for custom toolbars, notification buttons, splitter buttons and ot
 | `TransitionDuration` | `Duration` | `0` | State cross-fade duration. Zero switches immediately. |
 | `TransitionEasing` | `IEasingFunction` | `null` | Easing for state changes. |
 | `TrackContentState` | `bool` | `false` | Mirror the hover/press/focus state of a `ButtonBase` used as `Content`; the child keeps input and `Click`. |
+| `CurrentSource` | `ImageSource` (read-only) | `null` | The image selected by the current state; bind it in a custom `ControlTemplate`. |
 | `TrackOwnerState` | `bool` | `false` | Render hover/press/focus/disabled from the templated parent (or the parent) and force `IsHitTestVisible=false`, so the surrounding control keeps every mouse event. |
 
 The internal art is always arranged to the button bounds: a bitmap larger than the button is squeezed
@@ -376,6 +377,43 @@ render the images for its state. The state source is `TemplatedParent` (falling 
 `IsMouseOver`, `IsKeyboardFocusWithin` and `IsEnabled` are read directly; `IsPressed` is used when
 the source is a `ButtonBase`, otherwise the press is tracked from the source's preview mouse-down
 plus the window's mouse-up.
+
+
+### Templating the button
+
+Setting a `ControlTemplate` takes over the visual tree: the internal chrome (art + content
+presenter) steps aside and the template is measured and arranged like any other templated control.
+The template needs a `HackImage` bound to `CurrentSource` and a `ContentPresenter`:
+
+```xml
+<Style TargetType="{x:Type HackButton}">
+  <Setter Property="Template">
+    <Setter.Value>
+      <ControlTemplate TargetType="{x:Type HackButton}">
+        <Grid>
+          <HackImage Source="{TemplateBinding CurrentSource}"
+                     HackThickness="{TemplateBinding HackThickness}" />
+          <ContentPresenter Margin="{TemplateBinding Padding}"
+                            HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                            VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
+        </Grid>
+      </ControlTemplate>
+    </Setter.Value>
+  </Setter>
+</Style>
+```
+
+For cross-fades, bind the attached transition instead of `Source`:
+
+```xml
+<HackImage HackThickness="{TemplateBinding HackThickness}"
+           HackImageTransitions.To="{TemplateBinding CurrentSource}"
+           HackImageTransitions.Duration="{TemplateBinding TransitionDuration}"
+           HackImageTransitions.Easing="{TemplateBinding TransitionEasing}" />
+```
+
+Everything that computes the image (state selection, `TrackOwnerState`, `TrackContentState`,
+`IsSourceShrink`) keeps working; only the presentation moves into the template.
 
 ### State selection
 

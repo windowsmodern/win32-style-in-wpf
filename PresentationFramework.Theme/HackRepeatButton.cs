@@ -16,6 +16,7 @@ namespace System.Windows.Controls
 		private readonly HackButtonChrome _chrome;
 		private ButtonBase _contentStateSource;
 		private UIElement _ownerStateSource;
+		private bool _templateActive;
 		private EventHandler _contentStateHandler;
 		static HackRepeatButton ()
 		{
@@ -40,14 +41,16 @@ namespace System.Windows.Controls
 			Unloaded += delegate { _ownerStateSource = null; HackButtonStateSource.Attach (this, null, UpdateArt); };
 			UpdateArt ();
 		}
-		protected override int VisualChildrenCount { get { return _chrome.VisualChildrenCount; } }
-		protected override Visual GetVisualChild (int index) { return _chrome.GetVisualChild (index); }
-		protected override Size MeasureOverride (Size availableSize) { return _chrome.Measure (availableSize, Padding); }
-		protected override Size ArrangeOverride (Size finalSize) { return _chrome.Arrange (finalSize, Padding); }
+		protected override int VisualChildrenCount { get { return _templateActive ? base.VisualChildrenCount : _chrome.VisualChildrenCount; } }
+		protected override Visual GetVisualChild (int index) { return _templateActive ? base.GetVisualChild (index) : _chrome.GetVisualChild (index); }
+		protected override Size MeasureOverride (Size availableSize) { return _templateActive ? base.MeasureOverride (availableSize) : _chrome.Measure (availableSize, Padding); }
+		protected override Size ArrangeOverride (Size finalSize) { return _templateActive ? base.ArrangeOverride (finalSize) : _chrome.Arrange (finalSize, Padding); }
 		protected override void OnIsPressedChanged (DependencyPropertyChangedEventArgs e) { base.OnIsPressedChanged (e); UpdateArt (); }
 		internal void UpdateArt ()
 		{
-			if (_chrome != null) _chrome.SetSource (PickSource (), TransitionDuration, TransitionEasing);
+			ImageSource source = PickSource ();
+			SetValue (CurrentSourcePropertyKey, source);
+			if (!_templateActive && _chrome != null) _chrome.SetSource (source, TransitionDuration, TransitionEasing);
 			HackButtonContentState.RefreshLinkedContent (_contentStateSource);
 		}
 		void IHackButtonStateTarget.RefreshFromOwner () { UpdateArt (); }
@@ -55,6 +58,20 @@ namespace System.Windows.Controls
 		{
 			base.OnVisualParentChanged (oldParent);
 			RefreshOwnerStateTracking ();
+		}
+		public override void OnApplyTemplate ()
+		{
+			base.OnApplyTemplate ();
+			if (Template != null && !_templateActive)
+			{
+				// 用户提供了 ControlTemplate：模板接管视觉树，撤掉内部 chrome 的两个视觉子级。
+				_templateActive = true;
+				RemoveVisualChild (_chrome.Art);
+				RemoveVisualChild (_chrome.Content);
+				RemoveLogicalChild (_chrome.Art);
+				RemoveLogicalChild (_chrome.Content);
+			}
+			UpdateArt ();
 		}
 		protected override void OnContentChanged (object oldContent, object newContent)
 		{
@@ -196,6 +213,14 @@ namespace System.Windows.Controls
 			var c = (HackRepeatButton)d;
 			if (c._chrome != null) c._chrome.SetIsSourceShrink ((bool)e.NewValue);
 		}
+
+		private static readonly DependencyPropertyKey CurrentSourcePropertyKey = DependencyProperty.RegisterReadOnly (nameof (CurrentSource), typeof (ImageSource), typeof (HackRepeatButton), new PropertyMetadata (null));
+		public static readonly DependencyProperty CurrentSourceProperty = CurrentSourcePropertyKey.DependencyProperty;
+		/// <summary>
+		/// 当前状态下选中的图片（只读）。自定义 ControlTemplate 里用 HackImage 绑定它即可，
+		/// 需要过渡时把它绑到 HackImageTransitions.To 并设置 Duration。
+		/// </summary>
+		public ImageSource CurrentSource { get { return (ImageSource)GetValue (CurrentSourceProperty); } }
 		public static readonly DependencyProperty TransitionDurationProperty = DependencyProperty.Register (nameof (TransitionDuration), typeof (Duration), typeof (HackRepeatButton), new PropertyMetadata (new Duration (TimeSpan.Zero)));
 		/// <summary>交叉淡入使用的缓动函数；为 null 时线性。</summary>
 		public IEasingFunction TransitionEasing { get { return (IEasingFunction)GetValue (TransitionEasingProperty); } set { SetValue (TransitionEasingProperty, value); } }

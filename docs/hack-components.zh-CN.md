@@ -292,6 +292,7 @@ transition.Start();
 | `TransitionDuration` | `Duration` | `0` | 状态交叉淡入时长；0 表示立即切换。 |
 | `TransitionEasing` | `IEasingFunction` | `null` | 状态切换缓动。 |
 | `TrackContentState` | `bool` | `false` | 跟踪作为 `Content` 的子按钮的悬停/按下/焦点状态；输入和 `Click` 仍由子按钮处理。 |
+| `CurrentSource` | `ImageSource`（只读） | `null` | 当前状态选中的图片；自定义 `ControlTemplate` 里绑定它。 |
 | `TrackOwnerState` | `bool` | `false` | 按 TemplatedParent（没有则按 Parent）的悬停/按下/焦点/禁用状态选图，并把 `IsHitTestVisible` 强制为 false，鼠标事件全部留给外层控件。 |
 
 内部的图始终按按钮边界排列：比按钮大的位图会被压进按钮，而不是保持自然尺寸溢出去。
@@ -335,6 +336,43 @@ transition.Start();
 `TemplatedParent`（没有则退回 `Parent`）。`IsMouseOver`、`IsKeyboardFocusWithin`、`IsEnabled`
 直接读取；来源是 `ButtonBase` 时用它的 `IsPressed`，否则用来源的 PreviewMouseDown + 窗口的
 MouseUp 跟踪按下。
+
+
+### 给按钮写模板
+
+设置了 `ControlTemplate` 后，内部 chrome（背景图 + 内容宿主）会退出视觉树，模板按普通
+模板化控件的方式测量/排列。模板里只需要一个绑定 `CurrentSource` 的 `HackImage` 和一个
+`ContentPresenter`：
+
+```xml
+<Style TargetType="{x:Type HackButton}">
+  <Setter Property="Template">
+    <Setter.Value>
+      <ControlTemplate TargetType="{x:Type HackButton}">
+        <Grid>
+          <HackImage Source="{TemplateBinding CurrentSource}"
+                     HackThickness="{TemplateBinding HackThickness}" />
+          <ContentPresenter Margin="{TemplateBinding Padding}"
+                            HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                            VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
+        </Grid>
+      </ControlTemplate>
+    </Setter.Value>
+  </Setter>
+</Style>
+```
+
+需要交叉淡入时，把 `Source` 换成附加的过渡属性：
+
+```xml
+<HackImage HackThickness="{TemplateBinding HackThickness}"
+           HackImageTransitions.To="{TemplateBinding CurrentSource}"
+           HackImageTransitions.Duration="{TemplateBinding TransitionDuration}"
+           HackImageTransitions.Easing="{TemplateBinding TransitionEasing}" />
+```
+
+选图逻辑（状态选择、`TrackOwnerState`、`TrackContentState`、`IsSourceShrink`）全部保留，
+只是呈现方式交给模板。
 
 ### 状态选择
 

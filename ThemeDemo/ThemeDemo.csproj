@@ -79,6 +79,7 @@
     <Compile Include="NullTransitionProbe.cs" />
     <Compile Include="VisualStateProbe.cs" />
     <Compile Include="ButtonSizeProbe.cs" />
+    <Compile Include="TemplateProbe.cs" />
     <None Include="app.manifest" />
   </ItemGroup>
   <ItemGroup>
