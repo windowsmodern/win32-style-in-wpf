@@ -148,6 +148,26 @@ namespace ThemeDemo
             return count;
         }
 
+        /// <summary>Average R/A over visible pixels in a premultiplied frame (the probe's art is orange, so R ~ A).</summary>
+        private static double RedOverAlpha (BitmapSource bitmap)
+        {
+            if (bitmap == null)
+                return -1;
+            var pixels = new byte[bitmap.PixelWidth * bitmap.PixelHeight * 4];
+            bitmap.CopyPixels (pixels, bitmap.PixelWidth * 4, 0);
+            double sumR = 0, sumA = 0;
+            for (int i = 0; i < pixels.Length; i += 4)
+            {
+                int a = pixels [i + 3];
+                if (a > 32)
+                {
+                    sumR += pixels [i + 2];
+                    sumA += a;
+                }
+            }
+            return sumA > 0 ? sumR / sumA : -1;
+        }
+
         public static int Run (bool transition)
         {
             _failures = 0;
@@ -259,6 +279,10 @@ namespace ThemeDemo
             Pump (switchWindow, 150);
             int fadeOut = PartialPixels (switchHost.StretchedImage);
             Check (fadeOut > 0, "image -> null is visible mid-fade", "partial pixels=" + fadeOut);
+            // Fading to null must not darken the colour first: blending premultiplied keeps R = alpha
+            // for the opaque orange art; straight-alpha blending makes R = alpha * 0.5 (grey then pale).
+            double ratio = RedOverAlpha (switchHost.StretchedImage);
+            Check (ratio > 0.85, "image -> null keeps its colour while fading", "red/alpha=" + ratio.ToString ("0.###"));
             Pump (switchWindow, 500);
 
             switchWindow.Close ();

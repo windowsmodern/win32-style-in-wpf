@@ -159,9 +159,9 @@ namespace System.Windows.Controls
 					_fromPixels = new byte [9] []; _toPixels = new byte [9] [];
 					_mixed = new WriteableBitmap [9];
 					_sliceW [4] = maxW; _sliceH [4] = maxH;
-					_fromPixels [4] = _from != null ? StretchToBgra32 (_from, new Int32Rect (0, 0, _from.PixelWidth, _from.PixelHeight), maxW, maxH) : new byte [maxW * maxH * 4];
-					_toPixels [4] = _to != null ? StretchToBgra32 (_to, new Int32Rect (0, 0, _to.PixelWidth, _to.PixelHeight), maxW, maxH) : new byte [maxW * maxH * 4];
-					_mixed [4] = new WriteableBitmap (maxW, maxH, 96, 96, PixelFormats.Bgra32, null);
+					_fromPixels [4] = _from != null ? StretchToPbgra32 (_from, new Int32Rect (0, 0, _from.PixelWidth, _from.PixelHeight), maxW, maxH) : new byte [maxW * maxH * 4];
+					_toPixels [4] = _to != null ? StretchToPbgra32 (_to, new Int32Rect (0, 0, _to.PixelWidth, _to.PixelHeight), maxW, maxH) : new byte [maxW * maxH * 4];
+					_mixed [4] = new WriteableBitmap (maxW, maxH, 96, 96, PixelFormats.Pbgra32, null);
 				}
 				return;
 			}
@@ -178,9 +178,9 @@ namespace System.Windows.Controls
 				int mw = Math.Max (aw, bw), mh = Math.Max (ah, bh);
 				_sliceW [i] = mw; _sliceH [i] = mh;
 				if (mw <= 0 || mh <= 0) continue;
-				_fromPixels [i] = (aw > 0 && ah > 0) ? StretchToBgra32 (_from, aRects [i], mw, mh) : new byte [mw * mh * 4];
-				_toPixels [i] = (bw > 0 && bh > 0) ? StretchToBgra32 (_to, bRects [i], mw, mh) : new byte [mw * mh * 4];
-				_mixed [i] = new WriteableBitmap (mw, mh, 96, 96, PixelFormats.Bgra32, null);
+				_fromPixels [i] = (aw > 0 && ah > 0) ? StretchToPbgra32 (_from, aRects [i], mw, mh) : new byte [mw * mh * 4];
+				_toPixels [i] = (bw > 0 && bh > 0) ? StretchToPbgra32 (_to, bRects [i], mw, mh) : new byte [mw * mh * 4];
+				_mixed [i] = new WriteableBitmap (mw, mh, 96, 96, PixelFormats.Pbgra32, null);
 			}
 		}
 		private static Int32Rect [] GetSlices (int w, int h, int l, int t, int r, int b)
@@ -193,7 +193,7 @@ namespace System.Windows.Controls
 				new Int32Rect(0, t + ch, l, b), new Int32Rect(l, t + ch, cw, b), new Int32Rect(l + cw, t + ch, r, b),
 			};
 		}
-		private byte [] StretchToBgra32 (BitmapSource src, Int32Rect rect, int targetW, int targetH)
+		private byte [] StretchToPbgra32 (BitmapSource src, Int32Rect rect, int targetW, int targetH)
 		{
 			var pixels = new byte [targetW * targetH * 4];
 			if (rect.Width <= 0 || rect.Height <= 0) return pixels;
@@ -202,7 +202,7 @@ namespace System.Windows.Controls
 			BitmapSource stretched = (cropped.PixelWidth == targetW && cropped.PixelHeight == targetH)
 				? (BitmapSource)cropped
 				: new TransformedBitmap (cropped, new ScaleTransform ((double)targetW / cropped.PixelWidth, (double)targetH / cropped.PixelHeight));
-			var formatted = stretched.Format == PixelFormats.Bgra32 ? stretched : new FormatConvertedBitmap (stretched, PixelFormats.Bgra32, null, 0);
+			var formatted = stretched.Format == PixelFormats.Pbgra32 ? stretched : new FormatConvertedBitmap (stretched, PixelFormats.Pbgra32, null, 0);
 			formatted.CopyPixels (pixels, targetW * 4, 0);
 			return pixels;
 		}
@@ -219,6 +219,8 @@ namespace System.Windows.Controls
 				_target.SetSliceImages (_mixed);
 			}
 		}
+		// 逐通道线性插值；缓冲区统一为预乘 alpha（Pbgra32），目标为 null 时即 (0,0,0,0)，
+		// 颜色通道随 alpha 一起衰减，等效于真正的透明度淡出；用直通 Bgra32 会把颜色再压暗一次。
 		private unsafe void BlendAndUpload (int index, double t)
 		{
 			int w = _sliceW [index], h = _sliceH [index];
