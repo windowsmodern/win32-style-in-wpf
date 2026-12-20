@@ -10,7 +10,7 @@
     <summary>Use Win32 UXTHEME visual styles as WPF control templates.</summary>
     <projectUrl>https://github.com/WindowsModern/win32-style-in-wpf</projectUrl>
     <repository type="git" url="https://github.com/WindowsModern/win32-style-in-wpf" />
-    <license type="expression">MIT</license>
+    <license type="file">LICENSE</license>
     <readme>README.md</readme>
     <tags>wpf win32 uxtheme xp theme windows-xp</tags>
 
@@ -31,5 +31,6 @@
     <file src="..\ThemeDemo\bin\Release\ThemeExplorer.Core.dll" target="lib\net40" />
     <file src="..\README.md" target="README.md" />
     <file src="..\LICENSE" target="LICENSE" />
+    <file src="..\THIRD-PARTY-NOTICES.md" target="THIRD-PARTY-NOTICES.md" />
   </files>
 </package>

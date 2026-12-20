@@ -6,7 +6,7 @@ using System.Runtime.InteropServices;
 [assembly: AssemblyConfiguration("")]
 [assembly: AssemblyCompany("Theme Explorer contributors")]
 [assembly: AssemblyProduct("PresentationFramework.Theme")]
-[assembly: AssemblyCopyright("Copyright (c) 2026. MIT License.")]
+[assembly: AssemblyCopyright("Copyright (c) 2026. MITNC-1.0 License.")]
 [assembly: AssemblyTrademark("")]
 [assembly: AssemblyCulture("")]
 [assembly: ComVisible(false)]

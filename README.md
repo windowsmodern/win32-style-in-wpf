@@ -510,3 +510,9 @@ docs/                          screenshots of both themes
   properties.
   This project's part IDs, state mapping, and Theme Explorer preview approach are based on it.
   Project URL: https://github.com/mity/theme-explorer
+
+## License
+
+PresentationFramework.Theme is released under the [MIT + NO CLAUDE License (MITNC-1.0)](LICENSE).
+Third-party notices, including the upstream Theme Explorer MIT license, are in
+[THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).

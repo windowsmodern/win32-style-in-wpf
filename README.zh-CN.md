@@ -454,3 +454,8 @@ docs/                          两套主题截图
 - **Theme Explorer**：用于查看 Win32 UxTheme class / part / state 与属性的参考项目。  
   本项目的 part ID、state 映射以及 Theme Explorer 预览方式均参考了该项目。  
   项目地址：https://github.com/mity/theme-explorer
+
+## 许可证
+
+本项目以 [MIT + NO CLAUDE 许可证（MITNC-1.0）](LICENSE) 发布。第三方声明（包括上游
+Theme Explorer 的 MIT 许可证）见 [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md)。
